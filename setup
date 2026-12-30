@@ -1,0 +1,4 @@
+#!/usr/bin/bash
+sudo pacman -Syu reflector pacman-contrib
+chmod +x ./pac-help
+sudo mv ./pac-help /usr/bin/

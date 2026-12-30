@@ -1,0 +1,241 @@
+#!/usr/bin/python3
+#creator : https://github.com/Vinner7930   @Vinner7930
+
+
+import subprocess
+import sys 
+import os
+
+#dependencies: reflector(reflector); paccache(pacman-contrib)
+#clear = True
+clear = False
+def clear_term():
+    if clear:
+        os.system("clear")
+
+#sys.exit()
+def emptyLine(EL):
+    for a in range(0,EL):
+        print("")
+
+def greet():
+    emptyLine(2)
+    print(r"########################")
+    print(r"#   Hello to pac-Help  #")
+    print(r"########################")
+    emptyLine(1)
+    print(r"------------------------")
+    print(r"|Search (for) pkg      |")
+    print(r"|Install      pkg      |")
+    print(r"|Remove       pkg      |")
+    print(r"|Update System         |")
+    print(r"|Clean cache           |")
+    print(r"|Remove unused deps    |")
+    print(r"|Mirrorlist tools      |")
+    print(r"|Quit                  |")
+    print(r"------------------------")
+    
+def optgreet():
+    alowed = [
+        "Search",
+        "Install",
+        "Remove",
+        "Clean cache",
+        "Remove unused deps",
+        "Remove deps",
+        "Mirrorlist tools",
+        "Mirrorlist",
+        "Mirror",
+        "Quit",
+        "Update",
+        "Update System",
+    ]
+
+    alowed2 = [wort.strip().lower() for wort in alowed]
+    while True:
+        x = input("Option: ").strip().lower()
+        if x in alowed2:
+            break
+        else:
+            print("Not a valid option")
+            print("Valid: " ,alowed)
+            print("Capitalization does not matter")
+    return x
+
+
+def mirrorinf():
+    emptyLine(2)
+    print(r"------------------------")
+    print(r"|Mirrorlist tools:     |")
+    print(r"|check fastest mirrors |")
+    print(r"|update mirrorlist     |")
+    print(r"|Exit                  |")
+    print(r"------------------------")
+
+def optmirror():
+    allowed = [
+        "Check",
+        "Check fastest",
+        "Check fastest mirrors",
+        "Update",
+        "Update mirror",
+        "Update mirrorlist",
+        "Exit",
+        "Quit",
+    ]
+    
+    allowed2 = [wort.strip().lower() for wort in allowed]
+    while True:
+        y = input("Option: ").strip().lower()
+        if y in allowed2:
+            break
+        else:
+            print("Not a valid option")
+            print("Valid: ",allowed2)
+            print("Capitalization does not matter")
+    return y
+
+def search_pkg():
+    pkg = input("Package to search: ")
+    subprocess.run(["pacman","-Ss", pkg])
+
+def install_pkg():
+    pkg = input("Package to install: ")
+    subprocess.run(["sudo","pacman","-S",pkg])
+    
+def remove_pkg():
+    pkg = input("Package to remove")
+    subprocess.run(["sudo","pacman","-Rs",pkg])
+    
+def update_system():
+    subprocess.run(["sudo","pacman","-Syu"])
+
+def clean_cache():
+    subprocess.run(["sudo","paccache","-vrk2"])
+
+def remove_deps():
+    result = subprocess.run(
+    ["pacman", "-Qtdqn"],
+    capture_output=True,
+    text=True
+    )
+    packages = result.stdout.split()
+    if packages:
+        subprocess.run(["sudo", "pacman", "-Rns", *packages])
+    else:
+        print("No unused dependencies found.")
+
+def mirror_check():
+    #print('\033[91m!!!YOU HAVE TO ENTER YOUR COUNTRY LIKE THAT: "Germany" !!!\033[0m')
+    country = input("Enter Country: ")
+    subprocess.run([
+        "sudo",
+        "reflector",
+        "--verbose",
+        "--latest", "10",
+        "--country", country,
+        "--protocol", "https",
+        "--sort", "rate",])
+
+def mirror_update():
+    #print('You have to ENTER YOUR COUNTRY LIKE THAT: Germany')
+    country = input("Enter Country: ")
+    print("\033[91m!This will overwrite your current mirrorlist!\033[0m")
+    allowedY = ["yes","no"]
+    while True:
+        a = input('Continue? Fingerprint (Yes/No): ').lower()
+        if a in allowedY:
+            break
+        else:
+            print("Not Valid")
+    if a == "yes":
+        subprocess.run([
+        "sudo",
+        "reflector",
+        "--verbose",
+        "--latest", "10",
+        "--country", country,
+        "--protocol", "https",
+        "--sort", "rate",
+        "--save", "/etc/pacman.d/mirrorlist"
+    ])
+    else:
+        pass
+
+def quit_programm():
+    print('Exiting Pac-Help, Bye!')
+    sys.exit()
+
+def exit_menu():
+    pass
+
+def main():
+    while True:
+        clear_term()
+        greet()
+        x = optgreet()
+        if x == "search":
+            search_pkg()
+        
+        elif x == "install":
+            install_pkg()
+        
+        elif x == "remove":
+            remove_pkg()
+        
+        elif x == "update":
+            update_system()
+        elif x == "update system":
+            update_system()
+        
+        elif x == "clean cache":
+            clean_cache()
+            
+        elif x == "remove unused deps":
+            remove_deps()
+        elif x == "remove deps":
+            remove_deps()
+            
+        elif x == "quit":
+            quit_programm()
+            
+        elif x == "mirrorlist":
+            mirror_tools()
+        elif x == "mirrorlist tools":
+            mirror_tools()
+        elif x == "mirror":
+            mirror_tools()
+            
+def mirror_tools():
+    while True:
+        clear_term()
+        mirrorinf()
+        y = optmirror()
+        
+        if y == "check":
+            mirror_check()
+        elif y == "check fastest":
+            mirror_check()
+        elif y == "check fastest mirrors":
+            mirror_check()
+            
+        elif y == "update":
+            mirror_update()
+        elif y == "update mirror":
+            mirror_update()
+        elif y == "update mirrorlist":
+            mirror_update()
+            
+        elif y == "exit":
+            break
+        
+        elif y == "quit":
+            quit_programm()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\nExiting pac-Help. Bye!")
+        sys.exit(0)
