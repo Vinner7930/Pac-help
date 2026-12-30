@@ -21,4 +21,4 @@ Also a script for removing pac-help is included in main branch.
 
 ![Mirror Menu](screenshots/mirror-menu.png)
 
-![Uodating](update.png)
+![Uodating](screenshots/update.png)
