@@ -1,14 +1,14 @@
-#!/usr/bin/python3
+#!/usr/bin/
 #creator : https://github.com/Vinner7930   @Vinner7930
-
-
 import subprocess
 import sys 
 import os
+import shutil
 
 #dependencies: reflector(reflector); paccache(pacman-contrib)
-#clear = True
-clear = False
+# colors  \033[91m (RED); \033[0m (NORMAL)
+clear = True
+#clear = False
 def clear_term():
     if clear:
         os.system("clear")
@@ -17,6 +17,33 @@ def clear_term():
 def emptyLine(EL):
     for a in range(0,EL):
         print("")
+
+def get_priv_tool():
+    if os.getuid() == 0:
+        return []
+    for tool in ["sudo",
+                 "sudo-rs",
+                 "doas",
+                 "opendoas",
+                 "run0",
+                 "pkexec",
+                 "privleap",
+                 "dosr",
+                 "ssu",
+                 "sud",
+                 "super",
+                 "priv",
+                 "op",
+                 "pfexec",
+                 "dzdo",
+                 "pbrun",
+                 "gsudo",
+            ]:
+        if shutil.which(tool):
+            return [tool]      
+
+    print("\033[91mERROR: No supported privilege tool found!\033[0m")
+    sys.exit(1)
 
 def greet():
     emptyLine(2)
@@ -95,23 +122,24 @@ def optmirror():
             print("Capitalization does not matter")
     return y
 
+PRIVILEGE = get_priv_tool()
 def search_pkg():
     pkg = input("Package to search: ")
     subprocess.run(["pacman","-Ss", pkg])
 
 def install_pkg():
     pkg = input("Package to install: ")
-    subprocess.run(["sudo","pacman","-S",pkg])
+    subprocess.run(PRIVILEGE + ["pacman","-S",pkg])
     
 def remove_pkg():
     pkg = input("Package to remove")
-    subprocess.run(["sudo","pacman","-Rs",pkg])
+    subprocess.run(PRIVILEGE + ["pacman","-Rs",pkg])
     
 def update_system():
-    subprocess.run(["sudo","pacman","-Syu"])
+    subprocess.run(PRIVILEGE + ["pacman","-Syu"])
 
 def clean_cache():
-    subprocess.run(["sudo","paccache","-vrk2"])
+    subprocess.run(PRIVILEGE + ["paccache","-vrk2"])
 
 def remove_deps():
     result = subprocess.run(
@@ -121,15 +149,15 @@ def remove_deps():
     )
     packages = result.stdout.split()
     if packages:
-        subprocess.run(["sudo", "pacman", "-Rns", *packages])
+        subprocess.run(PRIVILEGE + ["pacman", "-Rns", *packages])
     else:
         print("No unused dependencies found.")
 
 def mirror_check():
     #print('\033[91m!!!YOU HAVE TO ENTER YOUR COUNTRY LIKE THAT: "Germany" !!!\033[0m')
     country = input("Enter Country: ")
-    subprocess.run([
-        "sudo",
+    subprocess.run(PRIVILEGE +
+        [
         "reflector",
         "--verbose",
         "--latest", "10",
@@ -139,7 +167,7 @@ def mirror_check():
 
 def mirror_update():
     #print('You have to ENTER YOUR COUNTRY LIKE THAT: Germany')
-    country = input("Enter Country: ")
+    country = input("Enter Your Region: ")
     print("\033[91m!This will overwrite your current mirrorlist!\033[0m")
     allowedY = ["yes","no"]
     while True:
@@ -149,8 +177,8 @@ def mirror_update():
         else:
             print("Not Valid")
     if a == "yes":
-        subprocess.run([
-        "sudo",
+        subprocess.run(PRIVILEGE +
+            [
         "reflector",
         "--verbose",
         "--latest", "10",
@@ -170,8 +198,9 @@ def exit_menu():
     pass
 
 def main():
+    clear_term()
     while True:
-        clear_term()
+        #clear_term()
         greet()
         x = optgreet()
         if x == "search":
@@ -207,8 +236,9 @@ def main():
             mirror_tools()
             
 def mirror_tools():
+    #clear_term()
     while True:
-        clear_term()
+        #clear_term()
         mirrorinf()
         y = optmirror()
         
