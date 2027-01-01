@@ -1,4 +1,4 @@
-#!/usr/bin/
+#!/usr/bin/python3
 #creator : https://github.com/Vinner7930   @Vinner7930
 import subprocess
 import sys 
